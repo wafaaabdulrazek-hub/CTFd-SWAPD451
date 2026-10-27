@@ -50,7 +50,7 @@ Because `config.py` is imported before anything else, this failure would prevent
 | **Flask**                  | 2.1.3            | 3.1.3                  | 1 major  | Core web framework       |
 | **Werkzeug**               | 2.2.3            | 3.1.9                  | 1 major  | WSGI toolkit under Flask |
 | **SQLAlchemy**             | 1.4.54           | 2.1.6                  | 1 major  | ORM / all models         |
-| **Flask-SQLAlchemy**       | 2.5.1            | 3.1.1                  | 1 major  | Flask ↔ ORM integration |
+| **Flask-SQLAlchemy**       | 2.5.1            | 3.1.1                  | 1 major  | Flask ↔ ORM integration  |
 | **Flask-Migrate**          | 2.5.3            | 4.1.0                  | 2 majors | Alembic DB migrations    |
 | **Flask-Script**           | 2.0.6            | 2.0.6 (abandoned 2017) | n/a      | **Unused** – see §1.3    |
 | **marshmallow**            | 2.20.2           | 4.3.1                  | 2 majors | API (de)serialisation    |
