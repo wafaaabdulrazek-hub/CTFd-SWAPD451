@@ -1,0 +1,48 @@
+digraph "classes_API" {
+rankdir=BT
+charset="utf-8"
+"CTFd.api.v1.schemas.APIDetailedSuccessResponse" [color="black", fontcolor="black", label=<APIDetailedSuccessResponse>, shape="record", style="solid"];
+"CTFd.api.v1.schemas.APIListSuccessResponse" [color="black", fontcolor="black", label=<APIListSuccessResponse>, shape="record", style="solid"];
+"CTFd.api.v1.schemas.APISimpleSuccessResponse" [color="black", fontcolor="black", label=<APISimpleSuccessResponse>, shape="record", style="solid"];
+"pydantic.main.BaseModel" [color="black", fontcolor="black", label=<BaseModel>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.Challenge" [color="black", fontcolor="black", label=<Challenge>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeAttempt" [color="black", fontcolor="black", label=<ChallengeAttempt>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeDetailedSuccessResponse" [color="black", fontcolor="black", label=<ChallengeDetailedSuccessResponse>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeFiles" [color="black", fontcolor="black", label=<ChallengeFiles>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeFlags" [color="black", fontcolor="black", label=<ChallengeFlags>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeHints" [color="black", fontcolor="black", label=<ChallengeHints>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeList" [color="black", fontcolor="black", label=<ChallengeList>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeListSuccessResponse" [color="black", fontcolor="black", label=<ChallengeListSuccessResponse>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeRatings" [color="black", fontcolor="black", label=<ChallengeRatings>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeRequirements" [color="black", fontcolor="black", label=<ChallengeRequirements>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeSolution" [color="black", fontcolor="black", label=<ChallengeSolution>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeSolves" [color="black", fontcolor="black", label=<ChallengeSolves>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeTags" [color="black", fontcolor="black", label=<ChallengeTags>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeTopics" [color="black", fontcolor="black", label=<ChallengeTopics>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.ChallengeTypes" [color="black", fontcolor="black", label=<ChallengeTypes>, shape="record", style="solid"];
+"flask.views.MethodView" [color="black", fontcolor="black", label=<MethodView>, shape="record", style="solid"];
+"pydantic.utils.Representation" [color="black", fontcolor="black", label=<Representation>, shape="record", style="solid"];
+"flask_restx.resource.Resource" [color="black", fontcolor="black", label=<Resource>, shape="record", style="solid"];
+"flask.views.View" [color="black", fontcolor="black", label=<View>, shape="record", style="solid"];
+"CTFd.api.v1.challenges.Challenge" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeAttempt" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeDetailedSuccessResponse" -> "CTFd.api.v1.schemas.APIDetailedSuccessResponse" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeFiles" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeFlags" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeHints" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeList" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeListSuccessResponse" -> "CTFd.api.v1.schemas.APIListSuccessResponse" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeRatings" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeRequirements" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeSolution" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeSolves" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeTags" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeTopics" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.challenges.ChallengeTypes" -> "flask_restx.resource.Resource" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.schemas.APIDetailedSuccessResponse" -> "CTFd.api.v1.schemas.APISimpleSuccessResponse" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.schemas.APIListSuccessResponse" -> "CTFd.api.v1.schemas.APIDetailedSuccessResponse" [arrowhead="empty", arrowtail="none"];
+"CTFd.api.v1.schemas.APISimpleSuccessResponse" -> "pydantic.main.BaseModel" [arrowhead="empty", arrowtail="none"];
+"flask.views.MethodView" -> "flask.views.View" [arrowhead="empty", arrowtail="none"];
+"flask_restx.resource.Resource" -> "flask.views.MethodView" [arrowhead="empty", arrowtail="none"];
+"pydantic.main.BaseModel" -> "pydantic.utils.Representation" [arrowhead="empty", arrowtail="none"];
+}

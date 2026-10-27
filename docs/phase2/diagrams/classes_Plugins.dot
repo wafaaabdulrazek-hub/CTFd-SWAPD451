@@ -1,0 +1,18 @@
+digraph "classes_Plugins" {
+rankdir=BT
+charset="utf-8"
+"CTFd.plugins.challenges.BaseChallenge" [color="black", fontcolor="black", label=<BaseChallenge>, shape="record", style="solid"];
+"CTFd.plugins.flags.BaseFlag" [color="black", fontcolor="black", label=<BaseFlag>, shape="record", style="solid"];
+"CTFd.plugins.flags.CTFdRegexFlag" [color="black", fontcolor="black", label=<CTFdRegexFlag>, shape="record", style="solid"];
+"CTFd.plugins.challenges.CTFdStandardChallenge" [color="black", fontcolor="black", label=<CTFdStandardChallenge>, shape="record", style="solid"];
+"CTFd.plugins.flags.CTFdStaticFlag" [color="black", fontcolor="black", label=<CTFdStaticFlag>, shape="record", style="solid"];
+"CTFd.plugins.challenges.ChallengeResponse" [color="black", fontcolor="black", label=<ChallengeResponse>, shape="record", style="solid"];
+"CTFd.plugins.dynamic_challenges.DynamicChallenge" [color="black", fontcolor="black", label=<DynamicChallenge>, shape="record", style="solid"];
+"CTFd.plugins.dynamic_challenges.DynamicValueChallenge" [color="black", fontcolor="black", label=<DynamicValueChallenge>, shape="record", style="solid"];
+"CTFd.plugins.flags.FlagException" [color="black", fontcolor="red", label=<FlagException>, shape="record", style="solid"];
+"CTFd.plugins.challenges.CTFdStandardChallenge" -> "CTFd.plugins.challenges.BaseChallenge" [arrowhead="empty", arrowtail="none"];
+"CTFd.plugins.dynamic_challenges.DynamicValueChallenge" -> "CTFd.plugins.challenges.BaseChallenge" [arrowhead="empty", arrowtail="none"];
+"CTFd.plugins.flags.CTFdRegexFlag" -> "CTFd.plugins.flags.BaseFlag" [arrowhead="empty", arrowtail="none"];
+"CTFd.plugins.flags.CTFdStaticFlag" -> "CTFd.plugins.flags.BaseFlag" [arrowhead="empty", arrowtail="none"];
+"CTFd.plugins.dynamic_challenges.DynamicChallenge" -> "CTFd.plugins.dynamic_challenges.DynamicValueChallenge" [arrowhead="odiamond", arrowtail="none", fontcolor="green", label="challenge_model", style="solid"];
+}
