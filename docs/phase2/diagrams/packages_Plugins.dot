@@ -1,0 +1,25 @@
+digraph "packages_Plugins" {
+rankdir=BT
+charset="utf-8"
+"CTFd.plugins" [color="black", label=<CTFd.plugins>, shape="box", style="solid"];
+"CTFd.plugins.challenges" [color="black", label=<CTFd.plugins.challenges>, shape="box", style="solid"];
+"CTFd.plugins.challenges.decay" [color="black", label=<CTFd.plugins.challenges.decay>, shape="box", style="solid"];
+"CTFd.plugins.challenges.logic" [color="black", label=<CTFd.plugins.challenges.logic>, shape="box", style="solid"];
+"CTFd.plugins.dynamic_challenges" [color="black", label=<CTFd.plugins.dynamic_challenges>, shape="box", style="solid"];
+"CTFd.plugins.dynamic_challenges.decay" [color="black", label=<CTFd.plugins.dynamic_challenges.decay>, shape="box", style="solid"];
+"CTFd.plugins.flags" [color="black", label=<CTFd.plugins.flags>, shape="box", style="solid"];
+"CTFd.plugins.flags.tests" [color="black", label=<CTFd.plugins.flags.tests>, shape="box", style="solid"];
+"CTFd.plugins.flags.tests.test_flags" [color="black", label=<CTFd.plugins.flags.tests.test_flags>, shape="box", style="solid"];
+"CTFd.plugins.migrations" [color="black", label=<CTFd.plugins.migrations>, shape="box", style="solid"];
+"CTFd.plugins.challenges" -> "CTFd.plugins" [arrowhead="open", arrowtail="none"];
+"CTFd.plugins.challenges" -> "CTFd.plugins.challenges.decay" [arrowhead="open", arrowtail="none"];
+"CTFd.plugins.challenges" -> "CTFd.plugins.challenges.logic" [arrowhead="open", arrowtail="none"];
+"CTFd.plugins.challenges.logic" -> "CTFd.plugins.challenges" [arrowhead="open", arrowtail="none"];
+"CTFd.plugins.challenges.logic" -> "CTFd.plugins.flags" [arrowhead="open", arrowtail="none"];
+"CTFd.plugins.dynamic_challenges" -> "CTFd.plugins" [arrowhead="open", arrowtail="none"];
+"CTFd.plugins.dynamic_challenges" -> "CTFd.plugins.challenges" [arrowhead="open", arrowtail="none"];
+"CTFd.plugins.dynamic_challenges" -> "CTFd.plugins.dynamic_challenges.decay" [arrowhead="open", arrowtail="none"];
+"CTFd.plugins.dynamic_challenges" -> "CTFd.plugins.migrations" [arrowhead="open", arrowtail="none"];
+"CTFd.plugins.flags" -> "CTFd.plugins" [arrowhead="open", arrowtail="none"];
+"CTFd.plugins.flags.tests.test_flags" -> "CTFd.plugins.flags" [arrowhead="open", arrowtail="none"];
+}
