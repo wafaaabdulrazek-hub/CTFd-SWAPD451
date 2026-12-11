@@ -13,7 +13,41 @@ pipeline {
                     . .tools/bin/activate
                     pip install --upgrade pip uv
                     uv sync --python 3.11
+                    uv pip install pylint flake8 bandit
                 '''
+            }
+        }
+        stage('Lint & Static Analysis') {
+            steps {
+                sh '''
+                    .venv/bin/flake8 CTFd --max-line-length=120 --exit-zero --output-file=flake8-report.txt
+                    .venv/bin/pylint CTFd --exit-zero --output-format=parseable > pylint-report.txt
+                    .venv/bin/bandit -r CTFd -f json -o bandit-report.json --exit-zero
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'flake8-report.txt, pylint-report.txt, bandit-report.json', allowEmptyArchive: true
+                }
+            }
+        }
+        stage('Unit Tests') {
+            steps {
+                catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                    sh '''
+                        .venv/bin/pytest -n auto -p no:randomly \
+                            --cov=CTFd --cov-report=xml:coverage.xml \
+                            --junitxml=test-results.xml \
+                            -W ignore::sqlalchemy.exc.SADeprecationWarning \
+                            -W ignore::sqlalchemy.exc.SAWarning
+                    '''
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'test-results.xml'
+                    archiveArtifacts artifacts: 'coverage.xml', allowEmptyArchive: true
+                }
             }
         }
     }
