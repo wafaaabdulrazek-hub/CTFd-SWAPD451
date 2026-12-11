@@ -13,7 +13,7 @@ pipeline {
                     . .tools/bin/activate
                     pip install --upgrade pip uv
                     uv sync --python 3.11
-                    uv pip install pylint flake8 bandit
+                    uv pip install --python .venv/bin/python pylint flake8 bandit
                 '''
             }
         }
