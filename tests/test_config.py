@@ -448,3 +448,17 @@ def test_preset_configs():
         assert get_config("database_only_setting") == "database_value"
 
     destroy_ctfd(app)
+
+
+def test_strtobool():
+    """Test our local strtobool (replaces distutils.util.strtobool, MAINT-3)"""
+    import pytest
+
+    from CTFd.config import strtobool
+
+    for value in ("y", "yes", "t", "true", "on", "1", "TRUE"):
+        assert strtobool(value) == 1
+    for value in ("n", "no", "f", "false", "off", "0", "False"):
+        assert strtobool(value) == 0
+    with pytest.raises(ValueError):
+        strtobool("maybe")
