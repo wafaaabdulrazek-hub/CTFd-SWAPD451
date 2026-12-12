@@ -232,7 +232,20 @@ $(() => {
           .then(function (response) {
             if (response.success) {
               window.location = CTFd.config.urlRoot + "/admin/challenges";
+            } else {
+              ezAlert({
+                title: "Error",
+                body: "The challenge could not be deleted. Please try again.",
+                button: "OK",
+              });
             }
+          })
+          .catch(function () {
+            ezAlert({
+              title: "Error",
+              body: "The challenge could not be deleted. Please check your connection and try again.",
+              button: "OK",
+            });
           });
       },
     });
@@ -305,6 +318,13 @@ $(() => {
                   button: "OK",
                 });
               }
+            })
+            .catch(function () {
+              ezAlert({
+                title: "Error",
+                body: "The challenge could not be updated. Please check your connection and try again.",
+                button: "OK",
+              });
             });
         };
         // Check if the challenge doesn't have any flags before marking visible
