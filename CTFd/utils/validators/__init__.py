@@ -7,6 +7,7 @@ from marshmallow import ValidationError
 
 from CTFd.constants.languages import LANGUAGE_NAMES
 from CTFd.models import Users
+from CTFd.utils import get_config
 from CTFd.utils.countries import lookup_country_code
 from CTFd.utils.user import get_current_user, is_admin
 
@@ -92,3 +93,19 @@ def validate_language(language):
         return
     if LANGUAGE_NAMES.get(language) is None:
         raise ValidationError("Invalid Language")
+
+
+def validate_username_format(name):
+    """Return True if the user name matches the admin setting ``username_regex``.
+
+    If no ``username_regex`` is set (the default), every name is allowed.
+    Example setting: ``^[^\\s]{1,24}$`` (at most 24 characters, no spaces).
+    """
+    pattern = get_config("username_regex")
+    if not pattern:
+        return True
+    try:
+        return re.fullmatch(pattern, name) is not None
+    except re.error:
+        # A broken regex in the settings should not block everyone from registering
+        return True
