@@ -16,6 +16,10 @@ from CTFd.utils.security.signing import hmac
 
 
 def get_current_user():
+    """Return the logged-in user, or None if nobody is logged in.
+
+    If the session hash no longer matches the user's password (for example after
+    a password change), the user is logged out and the request is aborted."""
     if authed():
         user = Users.query.filter_by(id=session["id"]).first()
 
@@ -36,6 +40,7 @@ def get_current_user():
 
 
 def get_current_user_attrs():
+    """Return the cached attributes (UserAttrs) of the logged-in user, or None."""
     if authed():
         try:
             return get_user_attrs(user_id=session["id"])
@@ -48,6 +53,9 @@ def get_current_user_attrs():
 
 @cache.memoize(timeout=300)
 def get_user_attrs(user_id):
+    """Return the attributes (UserAttrs) of the user with ``user_id``, or None.
+
+    The result is cached for 5 minutes."""
     user = Users.query.filter_by(id=user_id).first()
     if user:
         d = {}
@@ -59,6 +67,7 @@ def get_user_attrs(user_id):
 
 @cache.memoize(timeout=300)
 def get_user_place(user_id):
+    """Return the scoreboard place of the user's account, or None. Cached for 5 minutes."""
     user = Users.query.filter_by(id=user_id).first()
     if user and user.account:
         return user.account.place
@@ -67,6 +76,7 @@ def get_user_place(user_id):
 
 @cache.memoize(timeout=300)
 def get_user_score(user_id):
+    """Return the score of the user's account, or None. Cached for 5 minutes."""
     user = Users.query.filter_by(id=user_id).first()
     if user and user.account:
         return user.account.score
@@ -75,6 +85,7 @@ def get_user_score(user_id):
 
 @cache.memoize(timeout=300)
 def get_team_place(team_id):
+    """Return the scoreboard place of the team with ``team_id``, or None. Cached for 5 minutes."""
     team = Teams.query.filter_by(id=team_id).first()
     if team:
         return team.place
@@ -83,6 +94,7 @@ def get_team_place(team_id):
 
 @cache.memoize(timeout=300)
 def get_team_score(team_id):
+    """Return the score of the team with ``team_id``, or None. Cached for 5 minutes."""
     team = Teams.query.filter_by(id=team_id).first()
     if team:
         return team.score
@@ -91,6 +103,9 @@ def get_team_score(team_id):
 
 @cache.memoize(timeout=300)
 def get_user_schema(user_id, user_type):
+    """Serialize the user with ``user_id`` using UserSchema for the given view ``user_type``.
+
+    The result is cached for 5 minutes."""
     from CTFd.schemas.users import UserSchema
 
     user = Users.query.filter_by(id=user_id).first()
@@ -99,6 +114,10 @@ def get_user_schema(user_id, user_type):
 
 
 def get_user_public_api(user_id, user_type):
+    """Build the public API response for a user.
+
+    Adds the place and score only when scores are visible.
+    Returns a tuple ``(success, data, status_code)``."""
     from CTFd.utils.config.visibility import scores_visible
 
     # We cache the schema generation as it's easier to invalidate than this function response
@@ -124,6 +143,9 @@ def get_user_public_api(user_id, user_type):
 
 @cache.memoize(timeout=300)
 def get_team_schema(team_id, user_type):
+    """Serialize the team with ``team_id`` using TeamSchema for the given view ``user_type``.
+
+    The result is cached for 5 minutes."""
     from CTFd.schemas.teams import TeamSchema
 
     team = Teams.query.filter_by(id=team_id).first()
@@ -133,6 +155,10 @@ def get_team_schema(team_id, user_type):
 
 
 def get_team_public_api(team_id, user_type):
+    """Build the public API response for a team.
+
+    Adds the place and score only when scores are visible.
+    Returns a tuple ``(success, data, status_code)``."""
     from CTFd.utils.config.visibility import scores_visible
 
     # We cache the schema generation as it's easier to invalidate than this function response
@@ -157,6 +183,7 @@ def get_team_public_api(team_id, user_type):
 
 
 def get_current_team():
+    """Return the team of the logged-in user, or None if nobody is logged in."""
     if authed():
         user = get_current_user()
         return user.team
@@ -165,6 +192,7 @@ def get_current_team():
 
 
 def get_current_team_attrs():
+    """Return the cached attributes (TeamAttrs) of the logged-in user's team, or None."""
     if authed():
         try:
             user = get_user_attrs(user_id=session["id"])
@@ -178,6 +206,9 @@ def get_current_team_attrs():
 
 @cache.memoize(timeout=300)
 def get_team_attrs(team_id):
+    """Return the attributes (TeamAttrs) of the team with ``team_id``, or None.
+
+    The result is cached for 5 minutes."""
     team = Teams.query.filter_by(id=team_id).first()
     if team:
         d = {}
@@ -188,6 +219,9 @@ def get_team_attrs(team_id):
 
 
 def get_current_user_type(fallback=None):
+    """Return the type of the logged-in user (for example "user" or "admin").
+
+    Returns ``fallback`` if nobody is logged in."""
     if authed():
         user = get_current_user_attrs()
         if user and user.type:
@@ -197,10 +231,12 @@ def get_current_user_type(fallback=None):
 
 
 def authed():
+    """Return True if a user is logged in (the session has a user id)."""
     return bool(session.get("id", False))
 
 
 def is_admin():
+    """Return True if the logged-in user is an admin."""
     if authed():
         user = get_current_user_attrs()
         if user and user.type:
@@ -210,6 +246,9 @@ def is_admin():
 
 
 def is_verified():
+    """Return True if the current user's email is verified.
+
+    If email verification is turned off in the config, everyone counts as verified."""
     if get_config("verify_emails"):
         user = get_current_user_attrs()
         if user:
@@ -248,6 +287,10 @@ def get_ip(req=None):
 
 def get_locale():
     # Use the user's preferred language
+    """Return the language to show the page in.
+
+    Order: the user's chosen language, then the language cookie, then the
+    admin's default language, then the best match from the browser."""
     if authed():
         user = get_current_user_attrs()
         if user and user.language:
@@ -266,6 +309,7 @@ def get_locale():
 
 
 def get_current_user_recent_ips():
+    """Return the IP addresses the logged-in user used in the last hour, or None."""
     if authed():
         return get_user_recent_ips(user_id=session["id"])
     else:
@@ -274,6 +318,9 @@ def get_current_user_recent_ips():
 
 @cache.memoize(timeout=300)
 def get_user_recent_ips(user_id):
+    """Return the set of IP addresses the user with ``user_id`` used in the last hour.
+
+    The result is cached for 5 minutes."""
     hour_ago = datetime.datetime.now(datetime.timezone.utc).replace(
         tzinfo=None
     ) - datetime.timedelta(hours=1)
@@ -307,6 +354,11 @@ def get_wrong_submissions_per_minute(account_id, return_objects=False):
 
 
 def get_wrong_submissions_per_delta(account_id, challenge_id=None, delta=None):
+    """Return the wrong submissions (Fails) of an account in a recent time window.
+
+    ``delta`` is a negative timedelta (default: the last minute). If
+    ``challenge_id`` is given, only fails for that challenge are returned.
+    Results are ordered from oldest to newest."""
     if delta is None:
         delta = datetime.timedelta(minutes=-1)
     delta_ago = (
