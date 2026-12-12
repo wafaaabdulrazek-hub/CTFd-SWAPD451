@@ -350,6 +350,8 @@ def register():
             errors.append(_l("Pick a shorter password"))
         if name_len:
             errors.append(_l("Pick a longer user name"))
+        if validators.validate_username_format(name) is False:
+            errors.append(_l("Your user name does not match the required format"))
         if valid_website is False:
             errors.append(
                 _l("Websites must be a proper URL starting with http or https")

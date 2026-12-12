@@ -9,7 +9,11 @@ from CTFd.utils import get_config, string_types
 from CTFd.utils.crypto import verify_password
 from CTFd.utils.email import check_email_is_blacklisted, check_email_is_whitelisted
 from CTFd.utils.user import get_current_user, is_admin
-from CTFd.utils.validators import validate_country_code, validate_language
+from CTFd.utils.validators import (
+    validate_country_code,
+    validate_language,
+    validate_username_format,
+)
 
 
 class UserSchema(ma.ModelSchema):
@@ -92,6 +96,11 @@ class UserSchema(ma.ModelSchema):
                 if bool(name_changes) is False:
                     raise ValidationError(
                         "Name changes are disabled", field_names=["name"]
+                    )
+                if validate_username_format(name) is False:
+                    raise ValidationError(
+                        "User name does not match the required format",
+                        field_names=["name"],
                     )
                 if existing_user:
                     raise ValidationError(
