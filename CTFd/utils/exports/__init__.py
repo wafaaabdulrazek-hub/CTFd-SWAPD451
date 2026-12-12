@@ -202,7 +202,9 @@ def import_ctf(backup, erase=True, ignore_overrides=False):
             "The version of CTFd that this backup is from is too old to be automatically imported."
         )
 
-    start_time = unix_time(datetime.datetime.utcnow())
+    start_time = unix_time(
+        datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    )
 
     set_import_start_time(value=start_time, skip_print=True)
     set_import_end_time(value=None, skip_print=True)
@@ -501,7 +503,12 @@ def import_ctf(backup, erase=True, ignore_overrides=False):
 
     # Set config variables to mark import completed
     set_import_start_time(value=start_time, skip_print=True)
-    set_import_end_time(value=unix_time(datetime.datetime.utcnow()), skip_print=True)
+    set_import_end_time(
+        value=unix_time(
+            datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+        ),
+        skip_print=True,
+    )
 
 
 def background_import_ctf(backup):

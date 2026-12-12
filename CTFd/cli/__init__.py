@@ -85,7 +85,11 @@ def import_ctf(path, delete_import_on_finish=False):
         from CTFd.utils.dates import unix_time
 
         set_import_error("Import Failure: " + str(e))
-        set_import_end_time(value=unix_time(datetime.datetime.utcnow()))
+        set_import_end_time(
+            value=unix_time(
+                datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+            )
+        )
 
     if delete_import_on_finish:
         print(f"Deleting {path}")
