@@ -1,12 +1,21 @@
 import configparser
 import json
 import os
-from distutils.util import strtobool
 from typing import Union
 
 from sqlalchemy.engine.url import URL
 
 _FORCED_EXTRA_CONFIG_TYPES = {}
+
+
+def strtobool(value):
+    """Convert a string like "true"/"false" to 1/0 (replaces distutils.util.strtobool)."""
+    value = value.lower()
+    if value in ("y", "yes", "t", "true", "on", "1"):
+        return 1
+    if value in ("n", "no", "f", "false", "off", "0"):
+        return 0
+    raise ValueError(f"invalid truth value {value!r}")
 
 
 class EnvInterpolation(configparser.BasicInterpolation):

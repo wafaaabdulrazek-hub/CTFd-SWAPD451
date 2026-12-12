@@ -1,6 +1,6 @@
 import sys
 import time
-from distutils.version import StrictVersion
+from packaging.version import Version
 from platform import python_version
 
 import requests
@@ -66,9 +66,9 @@ def update_check(force=False):
             try:
                 latest = check["resource"]["tag"]
                 html_url = check["resource"]["html_url"]
-                if StrictVersion(latest) > StrictVersion(app.VERSION):
+                if Version(latest) > Version(app.VERSION):
                     set_config("version_latest", html_url)
-                elif StrictVersion(latest) <= StrictVersion(app.VERSION):
+                elif Version(latest) <= Version(app.VERSION):
                     set_config("version_latest", None)
                 next_update_check_time = check["resource"].get(
                     "next", int(time.time() + 43200)
