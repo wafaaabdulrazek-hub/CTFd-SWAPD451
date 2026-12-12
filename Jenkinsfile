@@ -1,8 +1,15 @@
 pipeline {
     agent any
+    triggers {
+        // Check GitHub for new commits every 5 minutes and build if something changed
+        pollSCM('H/5 * * * *')
+        // Nightly build at around 2 AM
+        cron('H 2 * * *')
+    }
     stages {
         stage('Checkout') {
             steps {
+                slackSend(color: '#439FE0', message: "Build STARTED: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})")
                 checkout scm
             }
         }
@@ -50,7 +57,6 @@ pipeline {
                 }
             }
         }
-
         stage('SonarQube Analysis') {
             steps {
                 script {
@@ -64,9 +70,37 @@ pipeline {
         stage('Quality Gate') {
             steps {
                 timeout(time: 10, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
+                    script {
+                        def qg = waitForQualityGate()
+                        slackSend(color: qg.status == 'OK' ? 'good' : 'danger',
+                                  message: "SonarQube quality gate for ${env.JOB_NAME} #${env.BUILD_NUMBER}: ${qg.status}")
+                        if (qg.status != 'OK') {
+                            error "Pipeline aborted due to quality gate failure: ${qg.status}"
+                        }
+                    }
                 }
             }
+        }
+        stage('Build & Package') {
+            steps {
+                sh 'git archive --format=zip -o ctfd-build-${BUILD_NUMBER}.zip HEAD'
+            }
+            post {
+                success {
+                    archiveArtifacts artifacts: 'ctfd-build-*.zip'
+                }
+            }
+        }
+    }
+    post {
+        success {
+            slackSend(color: 'good', message: "Build SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})")
+        }
+        unstable {
+            slackSend(color: 'warning', message: "Build UNSTABLE (some tests failed): ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})")
+        }
+        failure {
+            slackSend(color: 'danger', message: "Build FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER} (${env.BUILD_URL})")
         }
     }
 }
