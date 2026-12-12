@@ -44,7 +44,8 @@ def get_all_challenges(admin=False, field=None, q=None, **query_args):
             and_(Challenges.state != "hidden", Challenges.state != "locked"),
             or_(
                 Challenges.scheduled_at.is_(None),
-                Challenges.scheduled_at <= datetime.datetime.utcnow(),
+                Challenges.scheduled_at
+                <= datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
             ),
         )
     chal_q = (

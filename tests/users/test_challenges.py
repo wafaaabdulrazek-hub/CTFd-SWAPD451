@@ -466,7 +466,8 @@ def test_challenges_with_max_attempts_timeout_ratelimit():
             assert r.status_code == 429
             resp = r.get_json()["data"]
             assert resp.get("status") == "ratelimited"
-            assert "Try again in 30 seconds" in resp.get("message")
+            # 60 - 31 = 29 (fail dates now follow the frozen clock, MAINT-2)
+            assert "Try again in 29 seconds" in resp.get("message")
 
             ratelimiteds = Ratelimiteds.query.count()
             assert ratelimiteds == 3  # Another ratelimit entry
@@ -613,6 +614,7 @@ def test_challenge_kpm_limit_freeze_time():
             assert ratelimiteds == 1
 
         # Within the 1 min time frame we should still be ratelimited
+        # 60 - 11 = 49 (fail dates now follow the frozen clock, MAINT-2)
         with freeze_time(base_time + timedelta(seconds=11)):
             data = {"submission": "flag", "challenge_id": chal_id}
             r = client.post("/api/v1/challenges/attempt", json=data)
@@ -627,7 +629,7 @@ def test_challenge_kpm_limit_freeze_time():
             assert resp.get("status") == "ratelimited"
             assert (
                 resp.get("message")
-                == "You're submitting flags too fast. Try again in 50 seconds."
+                == "You're submitting flags too fast. Try again in 49 seconds."
             )
 
         # Generate 10 more fails at +60 seconds using gen_fail because freezegun cannot patch to sqlalchemy's default

@@ -274,7 +274,9 @@ def get_current_user_recent_ips():
 
 @cache.memoize(timeout=300)
 def get_user_recent_ips(user_id):
-    hour_ago = datetime.datetime.utcnow() - datetime.timedelta(hours=1)
+    hour_ago = datetime.datetime.now(datetime.timezone.utc).replace(
+        tzinfo=None
+    ) - datetime.timedelta(hours=1)
     addrs = (
         Tracking.query.with_entities(Tracking.ip.distinct())
         .filter(Tracking.user_id == user_id, Tracking.date >= hour_ago)
@@ -292,7 +294,9 @@ def get_wrong_submissions_per_minute(account_id, return_objects=False):
     :param account_id:
     :return:
     """
-    one_min_ago = datetime.datetime.utcnow() + datetime.timedelta(minutes=-1)
+    one_min_ago = datetime.datetime.now(datetime.timezone.utc).replace(
+        tzinfo=None
+    ) + datetime.timedelta(minutes=-1)
     fails = db.session.query(Fails).filter(
         Fails.account_id == account_id, Fails.date >= one_min_ago
     )
@@ -305,7 +309,9 @@ def get_wrong_submissions_per_minute(account_id, return_objects=False):
 def get_wrong_submissions_per_delta(account_id, challenge_id=None, delta=None):
     if delta is None:
         delta = datetime.timedelta(minutes=-1)
-    delta_ago = datetime.datetime.utcnow() + delta
+    delta_ago = (
+        datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + delta
+    )
     fails = db.session.query(Fails).filter(
         Fails.account_id == account_id, Fails.date >= delta_ago
     )

@@ -92,7 +92,10 @@ def lookup_user_token(token):
             return preset_admin
     token = UserTokens.query.filter_by(value=token).first()
     if token:
-        if datetime.datetime.utcnow() >= token.expiration:
+        if (
+            datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+            >= token.expiration
+        ):
             raise UserTokenExpiredException
         return token.user
     else:

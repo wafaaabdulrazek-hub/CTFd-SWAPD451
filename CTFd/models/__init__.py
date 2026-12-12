@@ -57,7 +57,12 @@ class Notifications(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.Text)
     content = db.Column(db.Text)
-    date = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    date = db.Column(
+        db.DateTime,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ),
+    )
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"))
     team_id = db.Column(db.Integer, db.ForeignKey("teams.id"))
 
@@ -247,7 +252,12 @@ class Awards(db.Model):
     type = db.Column(db.String(80), default="standard")
     name = db.Column(db.String(80))
     description = db.Column(db.Text)
-    date = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    date = db.Column(
+        db.DateTime,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ),
+    )
     value = db.Column(db.Integer)
     category = db.Column(db.String(80))
     icon = db.Column(db.Text)
@@ -436,7 +446,12 @@ class Users(db.Model):
         back_populates="user",
     )
 
-    created = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    created = db.Column(
+        db.DateTime,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ),
+    )
 
     __mapper_args__ = {"polymorphic_identity": "user", "polymorphic_on": type}
 
@@ -663,7 +678,12 @@ class Teams(db.Model):
         back_populates="team",
     )
 
-    created = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    created = db.Column(
+        db.DateTime,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ),
+    )
 
     def __init__(self, **kwargs):
         super(Teams, self).__init__(**kwargs)
@@ -887,7 +907,12 @@ class Submissions(db.Model):
     ip = db.Column(db.String(46))
     provided = db.Column(db.Text)
     type = db.Column(db.String(32))
-    date = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    date = db.Column(
+        db.DateTime,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ),
+    )
 
     # Relationships
     user = db.relationship("Users", foreign_keys="Submissions.user_id", lazy="select")
@@ -985,7 +1010,12 @@ class Unlocks(db.Model):
     team_id = db.Column(db.Integer, db.ForeignKey("teams.id", ondelete="CASCADE"))
     ip = db.Column(db.String(46))
     target = db.Column(db.Integer)
-    date = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    date = db.Column(
+        db.DateTime,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ),
+    )
     type = db.Column(db.String(32))
 
     __mapper_args__ = {"polymorphic_on": type}
@@ -1019,7 +1049,12 @@ class Tracking(db.Model):
     ip = db.Column(db.String(46))
     target = db.Column(db.Integer, nullable=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"))
-    date = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    date = db.Column(
+        db.DateTime,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ),
+    )
 
     user = db.relationship("Users", foreign_keys="Tracking.user_id", lazy="select")
 
@@ -1047,10 +1082,18 @@ class Tokens(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.String(32))
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"))
-    created = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    created = db.Column(
+        db.DateTime,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ),
+    )
     expiration = db.Column(
         db.DateTime,
-        default=lambda: datetime.datetime.utcnow() + datetime.timedelta(days=30),
+        default=lambda: (
+            datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+            + datetime.timedelta(days=30)
+        ),
     )
     description = db.Column(db.Text)
     value = db.Column(db.String(128), unique=True)
@@ -1075,7 +1118,12 @@ class Comments(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.String(80), default="standard")
     content = db.Column(db.Text)
-    date = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    date = db.Column(
+        db.DateTime,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ),
+    )
     author_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"))
     author = db.relationship("Users", foreign_keys="Comments.author_id", lazy="select")
 
@@ -1270,7 +1318,12 @@ class Ratings(db.Model):
     )
     value = db.Column(db.Integer)
     review = db.Column(db.String(2000), nullable=True)
-    date = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    date = db.Column(
+        db.DateTime,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ),
+    )
 
     user = db.relationship("Users", foreign_keys="Ratings.user_id", lazy="select")
 

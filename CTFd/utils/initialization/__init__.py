@@ -120,7 +120,9 @@ def init_template_globals(app):
     app.jinja_env.globals.update(get_ip=get_ip)
     app.jinja_env.globals.update(get_locale=get_locale)
     # TODO: CTFd 4.0 utcnow is deprecated and we should either update this to return TZ aware or rename entirely
-    app.jinja_env.globals.update(utcnow=datetime.datetime.utcnow)
+    app.jinja_env.globals.update(
+        utcnow=lambda: datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    )
     app.jinja_env.globals.update(Assets=Assets)
     app.jinja_env.globals.update(Configs=Configs)
     app.jinja_env.globals.update(Plugins=Plugins)
@@ -268,7 +270,9 @@ def init_request_processors(app):
                 ).first()
 
                 if track:
-                    track.date = datetime.datetime.utcnow()
+                    track.date = datetime.datetime.now(datetime.timezone.utc).replace(
+                        tzinfo=None
+                    )
                 else:
                     track = Tracking(ip=get_ip(), user_id=session["id"])
                     db.session.add(track)

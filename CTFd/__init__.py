@@ -3,7 +3,6 @@ import os
 import sys
 import time
 import weakref
-from packaging.version import Version
 
 import jinja2
 from flask import Flask, Request
@@ -11,6 +10,7 @@ from flask_babel import Babel
 from flask_migrate import upgrade
 from jinja2 import FileSystemLoader
 from jinja2.sandbox import SandboxedEnvironment
+from packaging.version import Version
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import safe_join
 from werkzeug.wsgi import get_host
@@ -58,7 +58,9 @@ class CTFdFlask(Flask):
         Flask.__init__(self, *args, **kwargs)
 
         # Store server start time
-        self.start_time = datetime.datetime.utcnow()
+        self.start_time = datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        )
 
         # Create time-based run identifier.
         # In production round the timestamp to incrase chances that workers get the same run_id

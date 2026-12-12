@@ -1,5 +1,5 @@
 import math
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List  # noqa: I001
 
 from flask import abort, render_template, request, session, url_for
@@ -512,9 +512,9 @@ class Challenge(Resource):
             max_attempts_behavior = get_config("max_attempts_behavior", "lockout")
             if max_attempts_behavior == "timeout":
                 max_attempts_timeout = int(get_config("max_attempts_timeout", 300))
-                timeout_delta = datetime.utcnow() - timedelta(
-                    seconds=max_attempts_timeout
-                )
+                timeout_delta = datetime.now(timezone.utc).replace(
+                    tzinfo=None
+                ) - timedelta(seconds=max_attempts_timeout)
                 attempts_query = attempts_query.filter(
                     Submissions.date >= timeout_delta
                 )
@@ -758,7 +758,10 @@ class ChallengeAttempt(Resource):
         time_delay = 60
         if recent_fails:
             time_delay -= int(
-                (datetime.utcnow() - recent_fails[0].date).total_seconds()
+                (
+                    datetime.now(timezone.utc).replace(tzinfo=None)
+                    - recent_fails[0].date
+                ).total_seconds()
             )
 
         # Hit max attempts
@@ -822,7 +825,7 @@ class ChallengeAttempt(Resource):
                         if max_attempts_recent_fails:
                             time_delay -= int(
                                 (
-                                    datetime.utcnow()
+                                    datetime.now(timezone.utc).replace(tzinfo=None)
                                     - max_attempts_recent_fails[0].date
                                 ).total_seconds()
                             )
@@ -1001,9 +1004,9 @@ class ChallengeAttempt(Resource):
                             )
                             if max_attempts_behavior == "timeout":
                                 # Calculate actual time remaining based on the most recent fail
-                                timeout_delta = datetime.utcnow() - timedelta(
-                                    seconds=max_attempts_timeout
-                                )
+                                timeout_delta = datetime.now(timezone.utc).replace(
+                                    tzinfo=None
+                                ) - timedelta(seconds=max_attempts_timeout)
                                 most_recent_fail = (
                                     Fails.query.filter_by(
                                         account_id=user.account_id,
@@ -1015,7 +1018,8 @@ class ChallengeAttempt(Resource):
                                 )
                                 if most_recent_fail:
                                     time_since_fail = (
-                                        datetime.utcnow() - most_recent_fail.date
+                                        datetime.now(timezone.utc).replace(tzinfo=None)
+                                        - most_recent_fail.date
                                     ).total_seconds()
                                     remaining_seconds = (
                                         max_attempts_timeout - time_since_fail
@@ -1310,7 +1314,7 @@ class ChallengeRatings(Resource):
             # Update existing rating
             rating.value = rating_value
             rating.review = review_text
-            rating.date = datetime.utcnow()
+            rating.date = datetime.now(timezone.utc).replace(tzinfo=None)
         else:
             # Create new rating
             rating = Ratings(

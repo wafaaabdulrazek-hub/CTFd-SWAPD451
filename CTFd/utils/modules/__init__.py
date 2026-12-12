@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy.sql import or_
 
@@ -41,7 +41,9 @@ def can_access_challenge(challenge, user):
     this check for admins where appropriate.
     """
     scheduled_at = getattr(challenge, "scheduled_at", None)
-    if scheduled_at is not None and scheduled_at > datetime.utcnow():
+    if scheduled_at is not None and scheduled_at > datetime.now(timezone.utc).replace(
+        tzinfo=None
+    ):
         return False
     module_id = getattr(challenge, "module_id", None)
     if module_id is None:
