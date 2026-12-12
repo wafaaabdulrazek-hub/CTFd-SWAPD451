@@ -462,6 +462,9 @@ class TeamMembers(Resource):
         if user.team_id is None:
             team.members.append(user)
             db.session.commit()
+            clear_user_session(user_id=user.id)
+            clear_team_session(team_id=team.id)
+            clear_standings()
         else:
             return (
                 {
@@ -499,6 +502,12 @@ class TeamMembers(Resource):
             Unlocks.query.filter_by(user_id=user.id).delete()
 
             db.session.commit()
+
+            # Clear cached user/team data so the removed user is not still
+            # seen as a team member (and can create or join a team right away)
+            clear_user_session(user_id=user.id)
+            clear_team_session(team_id=team.id)
+            clear_standings()
         else:
             return (
                 {"success": False, "errors": {"id": ["User is not part of this team"]}},
