@@ -96,3 +96,31 @@ OAUTH_CLIENT_SECRET = None
 - Logo by [Laura Barbera](http://www.laurabb.com/)
 - Theme by [Christopher Thompson](https://github.com/breadchris)
 - Notification Sound by [Terrence Martin](https://soundcloud.com/tj-martin-composer)
+
+## SWAPD451 maintenance release (v2.0)
+
+This repository is a maintained version of CTFd made for the SWAPD451 Software Maintenance course (Fall 2026). Version 2.0 contains our bug fixes, code updates, tests and CI/CD pipeline.
+
+- Full list of changes: CHANGELOG.md
+- Summary, improvements and known issues: RELEASE_NOTES.md
+
+### Run CTFd locally
+
+    uv sync --python 3.11
+    .venv/bin/python serve.py
+
+Then open http://localhost:4000 in the browser.
+
+### Run the tests and coverage
+
+    pytest -n auto -p no:randomly --cov=CTFd --cov-report=term-missing
+
+### Continuous integration (Jenkins)
+
+The Jenkinsfile runs on every push: install, lint and static analysis (flake8, pylint, bandit), unit tests with coverage (the build fails below 80% line coverage), SonarQube analysis and quality gate, packaging (ZIP) and Slack notifications. When the RELEASE option is ticked, Jenkins also creates the v2.0 tag and the GitHub Release.
+
+### Documentation (Sphinx)
+
+    pip install sphinx
+    sphinx-build -b html docs docs/_build/html
+    open docs/_build/html/index.html

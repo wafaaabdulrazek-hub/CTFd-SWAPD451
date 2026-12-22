@@ -92,4 +92,4 @@ CTFd/plugins/*
 CTFd/themes/*
 !CTFd/themes/admin/
 !CTFd/themes/core/
-!CTFd/themes/core-deprecated/
+!CTFd/themes/core-deprecated/docs/_build/
