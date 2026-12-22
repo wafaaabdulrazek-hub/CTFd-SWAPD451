@@ -106,6 +106,37 @@ pipeline {
                 }
             }
         }
+
+                // Task 6: deploy every build to staging and check it opens
+        stage('Deploy to Staging') {
+            steps {
+                sh '''
+                    STAGE=$JENKINS_HOME/staging
+                    mkdir -p "$STAGE"
+                    if [ -f "$STAGE/ctfd.pid" ]; then kill $(cat "$STAGE/ctfd.pid") 2>/dev/null || true; fi
+                    rm -rf "$STAGE/ctfd"
+                    python3 -m zipfile -e ctfd-build-${BUILD_NUMBER}.zip "$STAGE/ctfd"
+                    cd "$STAGE/ctfd"
+                    "$WORKSPACE/.tools/bin/uv" sync --python 3.11
+                    JENKINS_NODE_COOKIE=dontKillMe nohup .venv/bin/python serve.py --port 4100 > "$STAGE/ctfd.log" 2>&1 &
+                    echo $! > "$STAGE/ctfd.pid"
+                    for i in $(seq 1 30); do
+                        CODE=$(curl -sL -o /dev/null -w "%{http_code}" http://localhost:4100/ || true)
+                        if [ "$CODE" = "200" ]; then echo "Staging is up (HTTP 200)"; exit 0; fi
+                        sleep 2
+                    done
+                    echo "Staging did not start"; tail -n 30 "$STAGE/ctfd.log"; exit 1
+                '''
+            }
+            post {
+                success {
+                    slackSend(color: 'good', message: "Deployed ${env.JOB_NAME} #${env.BUILD_NUMBER} to staging (port 4100). Health check passed.")
+                }
+                failure {
+                    slackSend(color: 'danger', message: "Staging deploy FAILED for ${env.JOB_NAME} #${env.BUILD_NUMBER}")
+                }
+            }
+        }
         // NEW 3: runs only when the RELEASE box is ticked
         stage('Release v2.0') {
             when { expression { params.RELEASE } }
