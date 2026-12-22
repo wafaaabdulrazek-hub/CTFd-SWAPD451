@@ -1,3 +1,34 @@
+# v2.0 (SWAPD451 maintenance release) - 2026-12-22
+
+Maintenance release of CTFd made by the SWAPD451 team. Every change is linked to a Jira issue (MAINT-...).
+
+### Fixed
+- MAINT-1: Show an error message when deleting or updating a challenge fails.
+- MAINT-10: Fix the failing update check test. It now mocks `requests.get` (the call the code really makes) instead of `requests.post`.
+- MAINT-14: Clear the user cache when an admin removes a team member, so the removed user can create or join a team right away.
+
+### Added
+- MAINT-20: Validate user names against an optional pattern (regex) set by the admin.
+
+### Changed
+- MAINT-2: Replace the deprecated `datetime.utcnow()` with timezone-aware `datetime.now()`.
+- MAINT-3: Replace the removed `distutils` module with `packaging.version` and a local `strtobool` function, so CTFd works on newer Python versions.
+
+### Accessibility
+- MAINT-4: Add the `lang` attribute to the `<html>` tag in the base templates, so screen readers know the page language.
+
+### Documentation
+- MAINT-5: Add docstrings to all functions in `CTFd/utils/user`.
+
+### Tests
+- MAINT-3: Unit test for `strtobool`.
+- MAINT-14: Test that a removed user can create a team right away.
+- MAINT-20: Tests for the user name rule.
+
+### CI/CD
+- MAINT-9: Jenkins pipeline: install, lint and static analysis (flake8, pylint, bandit), unit tests with coverage, SonarQube analysis and quality gate, packaging (ZIP) and Slack notifications.
+- MAINT-9: Coverage report and 80% coverage minimum in Jenkins.
+
 # 3.8.8 / 2026-10-02
 
 **Security**
