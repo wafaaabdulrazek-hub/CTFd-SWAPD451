@@ -1,5 +1,9 @@
 pipeline {
     agent any
+    // NEW 1: the RELEASE tick box (unticked by default)
+    parameters {
+        booleanParam(name: 'RELEASE', defaultValue: false, description: 'Tick to create the v2.0 tag and GitHub Release')
+    }
     triggers {
         // Check GitHub for new commits every 5 minutes and build if something changed
         pollSCM('H/5 * * * *')
@@ -50,7 +54,7 @@ pipeline {
                     '''
                 }
             }
-                        post {
+            post {
                 always {
                     junit allowEmptyResults: true, testResults: 'test-results.xml'
                     archiveArtifacts artifacts: 'coverage.xml', allowEmptyArchive: true
@@ -90,11 +94,37 @@ pipeline {
         }
         stage('Build & Package') {
             steps {
-                sh 'git archive --format=zip -o ctfd-build-${BUILD_NUMBER}.zip HEAD'
+                // NEW 2: delete old ZIPs first, then make this build's ZIP
+                sh '''
+                    rm -f ctfd-*.zip
+                    git archive --format=zip -o ctfd-build-${BUILD_NUMBER}.zip HEAD
+                '''
             }
             post {
                 success {
                     archiveArtifacts artifacts: 'ctfd-build-*.zip'
+                }
+            }
+        }
+        // NEW 3: runs only when the RELEASE box is ticked
+        stage('Release v2.0') {
+            when { expression { params.RELEASE } }
+            steps {
+                withCredentials([string(credentialsId: 'github-token', variable: 'GH_TOKEN')]) {
+                    sh '''
+                        git archive --format=zip -o ctfd-v2.0.zip HEAD
+                        git config user.name "Jenkins"
+                        git config user.email "jenkins@localhost"
+                        git tag -a v2.0 -m "CTFd v2.0 release" -f
+                        git push -f https://x-access-token:${GH_TOKEN}@github.com/wafaaabdulrazek-hub/CTFd-SWAPD451.git v2.0
+                        python3 scripts/create_release.py
+                    '''
+                }
+            }
+            post {
+                success {
+                    archiveArtifacts artifacts: 'ctfd-v2.0.zip'
+                    slackSend(color: 'good', message: "Released CTFd v2.0: https://github.com/wafaaabdulrazek-hub/CTFd-SWAPD451/releases/tag/v2.0")
                 }
             }
         }
