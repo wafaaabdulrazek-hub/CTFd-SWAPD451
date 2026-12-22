@@ -50,10 +50,17 @@ pipeline {
                     '''
                 }
             }
-            post {
+                        post {
                 always {
                     junit allowEmptyResults: true, testResults: 'test-results.xml'
                     archiveArtifacts artifacts: 'coverage.xml', allowEmptyArchive: true
+                    recordCoverage(
+                        tools: [[parser: 'COBERTURA', pattern: 'coverage.xml']],
+                        id: 'coverage', name: 'Code Coverage',
+                        sourceCodeRetention: 'EVERY_BUILD',
+                        qualityGates: [[threshold: 80.0, metric: 'LINE',
+                                        baseline: 'PROJECT', criticality: 'FAILURE']]
+                    )
                 }
             }
         }
