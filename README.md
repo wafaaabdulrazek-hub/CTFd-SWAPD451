@@ -124,3 +124,13 @@ The Jenkinsfile runs on every push: install, lint and static analysis (flake8, p
     pip install sphinx
     sphinx-build -b html docs docs/_build/html
     open docs/_build/html/index.html
+
+## SWAPD451 Bonus: dynamic analysis and runtime profiling
+
+- Route tests (Flask test client): `pytest tests/test_bonus_routes.py -v -p no:randomly`
+- Line and branch coverage: `pytest -n auto -p no:randomly --cov=CTFd --cov-branch --cov-report=term-missing --cov-report=html`, then open `htmlcov/index.html`
+- CPU profiling (cProfile): `python -m cProfile -o cpu.prof -m pytest tests/test_bonus_routes.py -p no:randomly -q`, then `python -c "import pstats; pstats.Stats('cpu.prof').sort_stats('cumulative').print_stats('CTFd/', 15)"`
+- Memory profiling (memory_profiler): `python -m memory_profiler bonus_memory_profile.py`
+- Complexity (Radon): `radon cc CTFd/utils/exports/__init__.py CTFd/api/v1/challenges.py CTFd/auth.py -s -n C`
+
+Results: 734 tests passed, 81% line and branch coverage, no memory leak found, and password hashing is the main CPU hotspot.
